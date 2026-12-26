@@ -14,6 +14,7 @@ import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.Wearable
 import `in`.dreadedlama.quietsync.shared.MessagePaths
 import `in`.dreadedlama.quietsync.shared.PreferenceKeys
+import `in`.dreadedlama.quietsync.shared.IntPreferenceKeys
 import `in`.dreadedlama.quietsync.shared.StringPreferenceKeys
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -52,6 +53,14 @@ class MainViewModel(val app: Application) : AndroidViewModel(app) {
     // Watch Vibrate State
     private val _watchVibrate = MutableStateFlow(false)
     val watchVibrate: StateFlow<Boolean> = _watchVibrate
+
+    // Bedtime Window State
+    private val _bedtimeWindowEnabled = MutableStateFlow(false)
+    val bedtimeWindowEnabled: StateFlow<Boolean> = _bedtimeWindowEnabled
+
+    // Bedtime window (start, end) in minutes of the day
+    private val _bedtimeWindow = MutableStateFlow(0 to 0)
+    val bedtimeWindow: StateFlow<Pair<Int, Int>> = _bedtimeWindow
 
     // Only meaningful on Samsung phones (mode_id system setting)
     val isSamsungDevice: Boolean = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
@@ -93,6 +102,14 @@ class MainViewModel(val app: Application) : AndroidViewModel(app) {
         _dndSync.value = preferencesHelper.getValue(PreferenceKeys.DndSync)
         _watchSync.value = preferencesHelper.getValue(PreferenceKeys.WatchDndSync)
         _watchVibrate.value = preferencesHelper.getValue(PreferenceKeys.WatchVibrate)
+        _bedtimeWindowEnabled.value = preferencesHelper.getValue(PreferenceKeys.BedtimeWindow)
+        _bedtimeWindow.value = preferencesHelper.getInt(
+            IntPreferenceKeys.BEDTIME_WINDOW_START,
+            IntPreferenceKeys.BEDTIME_WINDOW_START_DEFAULT
+        ) to preferencesHelper.getInt(
+            IntPreferenceKeys.BEDTIME_WINDOW_END,
+            IntPreferenceKeys.BEDTIME_WINDOW_END_DEFAULT
+        )
 
         _dndPermissionGranted.value = checkDNDPermission()
         _notificationState.value = isNotificationListenerEnabled(app)
@@ -196,6 +213,17 @@ class MainViewModel(val app: Application) : AndroidViewModel(app) {
     fun setWatchVibrate(value: Boolean) {
         _watchVibrate.value = value
         preferencesHelper.setValue(PreferenceKeys.WatchVibrate, value)
+    }
+
+    fun setBedtimeWindowEnabled(value: Boolean) {
+        _bedtimeWindowEnabled.value = value
+        preferencesHelper.setValue(PreferenceKeys.BedtimeWindow, value)
+    }
+
+    fun setBedtimeWindow(start: Int, end: Int) {
+        _bedtimeWindow.value = start to end
+        preferencesHelper.setInt(IntPreferenceKeys.BEDTIME_WINDOW_START, start)
+        preferencesHelper.setInt(IntPreferenceKeys.BEDTIME_WINDOW_END, end)
     }
 
     fun requestDNDPermission() {
