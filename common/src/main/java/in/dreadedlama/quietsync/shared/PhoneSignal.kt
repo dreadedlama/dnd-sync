@@ -1,4 +1,4 @@
-package `in`.dreadedlama.dndsync.shared
+package `in`.dreadedlama.quietsync.shared
 
 import android.content.SharedPreferences
 import java.io.Serializable
@@ -11,7 +11,6 @@ class PhoneSignal : Serializable {
     var bedtimeState: Int? = null
     var powersavePref: Boolean = false
     var vibratePref: Boolean = false
-    var bedtimeNoDndPref: Boolean = false
 
     var samsungMode: Int? = null
 
@@ -25,7 +24,6 @@ class PhoneSignal : Serializable {
         val dndAsBedtime = prefs.getBoolean(PreferenceKeys.DndAsBedtime.key, PreferenceKeys.DndAsBedtime.defaultValue)
         this.powersavePref = prefs.getBoolean(PreferenceKeys.PowerSave.key, PreferenceKeys.PowerSave.defaultValue)
         this.vibratePref = prefs.getBoolean(PreferenceKeys.WatchVibrate.key, PreferenceKeys.WatchVibrate.defaultValue)
-        this.bedtimeNoDndPref = prefs.getBoolean(PreferenceKeys.BedtimeNoDnd.key, PreferenceKeys.BedtimeNoDnd.defaultValue)
 
         // DnD disabled:
         // 0 = INTERRUPTION_FILTER_UNKNOWN

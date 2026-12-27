@@ -1,4 +1,4 @@
-package `in`.dreadedlama.dndsync
+package `in`.dreadedlama.quietsync
 
 import android.os.Build
 import android.service.notification.NotificationListenerService
@@ -9,8 +9,8 @@ import com.google.android.gms.tasks.Tasks.await
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.CapabilityInfo
 import com.google.android.gms.wearable.Wearable
-import `in`.dreadedlama.dndsync.shared.PhoneSignal
-import `in`.dreadedlama.dndsync.shared.PreferenceKeys
+import `in`.dreadedlama.quietsync.shared.PhoneSignal
+import `in`.dreadedlama.quietsync.shared.PreferenceKeys
 import org.apache.commons.lang3.SerializationUtils
 import java.util.concurrent.ExecutionException
 
@@ -66,15 +66,6 @@ class DNDNotificationService : NotificationListenerService() {
         lastModeId = modeId
 
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-        val syncSamsungMode = prefs.getBoolean(
-            PreferenceKeys.SamsungModeSync.key,
-            PreferenceKeys.SamsungModeSync.defaultValue
-        )
-
-        if (!syncSamsungMode) {
-            Log.d(TAG, "SamsungModeSync disabled, not sending bedtime to watch")
-            return
-        }
 
         val interruptionFilter = when (modeId) {
             SamsungModeDetector.MODE_SLEEP -> {

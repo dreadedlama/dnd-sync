@@ -1,4 +1,4 @@
-package in.dreadedlama.dndsync.shared;
+package in.dreadedlama.quietsync.shared;
 
 import java.io.Serializable;
 

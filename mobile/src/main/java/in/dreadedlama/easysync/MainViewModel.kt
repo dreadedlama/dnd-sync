@@ -1,4 +1,4 @@
-package `in`.dreadedlama.dndsync
+﻿package `in`.dreadedlama.quietsync
 
 import android.app.Application
 import android.app.NotificationManager
@@ -12,10 +12,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.Wearable
-import `in`.dreadedlama.dndsync.shared.IntPreferenceKeys
-import `in`.dreadedlama.dndsync.shared.MessagePaths
-import `in`.dreadedlama.dndsync.shared.PreferenceKeys
-import `in`.dreadedlama.dndsync.shared.StringPreferenceKeys
+import `in`.dreadedlama.quietsync.shared.MessagePaths
+import `in`.dreadedlama.quietsync.shared.PreferenceKeys
+import `in`.dreadedlama.quietsync.shared.IntPreferenceKeys
+import `in`.dreadedlama.quietsync.shared.StringPreferenceKeys
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -31,9 +31,6 @@ class MainViewModel(val app: Application) : AndroidViewModel(app) {
 
     private val _bedtimeSync = MutableStateFlow(false)
     val bedtimeSync: StateFlow<Boolean> = _bedtimeSync
-
-    private val _bedtimeNoDnd = MutableStateFlow(false)
-    val bedtimeNoDnd: StateFlow<Boolean> = _bedtimeNoDnd
 
     private val _powerSaveEnabled = MutableStateFlow(false)
     val powerSaveEnabled: StateFlow<Boolean> = _powerSaveEnabled
@@ -56,10 +53,6 @@ class MainViewModel(val app: Application) : AndroidViewModel(app) {
     // Watch Vibrate State
     private val _watchVibrate = MutableStateFlow(false)
     val watchVibrate: StateFlow<Boolean> = _watchVibrate
-
-    // Samsung Mode Sync State
-    private val _samsungModeSync = MutableStateFlow(false)
-    val samsungModeSync: StateFlow<Boolean> = _samsungModeSync
 
     // Bedtime Window State
     private val _bedtimeWindowEnabled = MutableStateFlow(false)
@@ -105,12 +98,10 @@ class MainViewModel(val app: Application) : AndroidViewModel(app) {
     fun initiateStates() {
         _dndAsBedtime.value = preferencesHelper.getValue(PreferenceKeys.DndAsBedtime)
         _bedtimeSync.value = preferencesHelper.getValue(PreferenceKeys.BedtimeSync)
-        _bedtimeNoDnd.value = preferencesHelper.getValue(PreferenceKeys.BedtimeNoDnd)
         _powerSaveEnabled.value = preferencesHelper.getValue(PreferenceKeys.PowerSave)
         _dndSync.value = preferencesHelper.getValue(PreferenceKeys.DndSync)
         _watchSync.value = preferencesHelper.getValue(PreferenceKeys.WatchDndSync)
         _watchVibrate.value = preferencesHelper.getValue(PreferenceKeys.WatchVibrate)
-        _samsungModeSync.value = preferencesHelper.getValue(PreferenceKeys.SamsungModeSync)
         _bedtimeWindowEnabled.value = preferencesHelper.getValue(PreferenceKeys.BedtimeWindow)
         _bedtimeWindow.value = preferencesHelper.getInt(
             IntPreferenceKeys.BEDTIME_WINDOW_START,
@@ -208,10 +199,6 @@ class MainViewModel(val app: Application) : AndroidViewModel(app) {
         preferencesHelper.setValue(PreferenceKeys.BedtimeSync, value)
     }
 
-    fun setBedtimeNoDnd(value: Boolean) {
-        _bedtimeNoDnd.value = value
-        preferencesHelper.setValue(PreferenceKeys.BedtimeNoDnd, value)
-    }
 
     fun setDndSync(value: Boolean) {
         _dndSync.value = value
@@ -226,11 +213,6 @@ class MainViewModel(val app: Application) : AndroidViewModel(app) {
     fun setWatchVibrate(value: Boolean) {
         _watchVibrate.value = value
         preferencesHelper.setValue(PreferenceKeys.WatchVibrate, value)
-    }
-
-    fun setSamsungModeSync(value: Boolean) {
-        _samsungModeSync.value = value
-        preferencesHelper.setValue(PreferenceKeys.SamsungModeSync, value)
     }
 
     fun setBedtimeWindowEnabled(value: Boolean) {
