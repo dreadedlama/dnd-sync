@@ -43,6 +43,8 @@ class DNDSyncListenerService : WearableListenerService() {
 
             Log.d(TAG, "dndStatePhone: " + phoneSignal.dndState)
 
+            handleTheaterMode(phoneSignal)
+
             // get dnd state
             val mNotificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
             val currentDndState = mNotificationManager.getCurrentInterruptionFilter()
@@ -59,13 +61,8 @@ class DNDSyncListenerService : WearableListenerService() {
                 // back on the watch. This early return avoids that.
                 return
             } else if (phoneSignal.dndState != null) {
-                Log.d(
-                    TAG,
-                    "dndStatePhone != currentDndState: " + phoneSignal.dndState + " != " + currentDndState
-                )
-
+                Log.d(TAG, "dndStatePhone != currentDndState: " + phoneSignal.dndState + " != " + currentDndState)
                 changeDndSetting(mNotificationManager, phoneSignal.dndState!!)
-
                 Log.d(TAG, "vibrate: " + phoneSignal.vibratePref)
                 if (phoneSignal.vibratePref) {
                     vibrate()
@@ -202,6 +199,26 @@ class DNDSyncListenerService : WearableListenerService() {
 //        }
 //    }
 
+    private fun handleTheaterMode(phoneSignal: PhoneSignal) {
+        val samsungMode = phoneSignal.samsungMode ?: return
+        if (!isGoogle) {
+            return
+        }
+
+        val target = if (samsungMode == PhoneSignal.SAMSUNG_MODE_THEATRE) 1 else 0
+        val current = Settings.Global.getInt(contentResolver, THEATER_MODE_ON, -1)
+        if (current == target) {
+            return
+        }
+
+        try {
+            val success = Settings.Global.putInt(contentResolver, THEATER_MODE_ON, target)
+            Log.d(TAG, "theater_mode_on set to $target: $success")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to set theater_mode_on", e)
+        }
+    }
+
     private fun changeDndSetting(mNotificationManager: NotificationManager, newSetting: Int) {
         if (mNotificationManager.isNotificationPolicyAccessGranted) {
             mNotificationManager.setInterruptionFilter(newSetting)
@@ -311,5 +328,6 @@ class DNDSyncListenerService : WearableListenerService() {
     companion object {
         private const val TAG = "DNDSyncListenerService"
         private const val DND_SYNC_MESSAGE_PATH = "/wear-dnd-sync"
+        private const val THEATER_MODE_ON = "theater_mode_on"
     }
 }

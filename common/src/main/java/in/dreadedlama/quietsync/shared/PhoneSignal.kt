@@ -68,6 +68,6 @@ class PhoneSignal : Serializable {
     companion object {
         const val SAMSUNG_MODE_NORMAL: Int = 0
         const val SAMSUNG_MODE_SLEEP: Int = 100
-//        const val SAMSUNG_MODE_THEATRE: Int = 105
+        const val SAMSUNG_MODE_THEATRE: Int = 105
     }
 }

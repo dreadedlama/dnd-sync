@@ -63,28 +63,32 @@ class DNDNotificationService : NotificationListenerService() {
         if (modeId == lastModeId) {
             return
         }
+        val previousModeId = lastModeId
         lastModeId = modeId
 
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
 
-        val interruptionFilter = when (modeId) {
+        val signal = when (modeId) {
             SamsungModeDetector.MODE_SLEEP -> {
                 Log.d(TAG, "Samsung Sleep Mode activated -> bedtime ON")
-                5 // bedtime ON
+                PhoneSignal(5, prefs).also { it.samsungMode = modeId }
             }
-//            SamsungModeDetector.MODE_THEATRE -> {
-//                Log.d(TAG, "Samsung Theatre Mode activated -> bedtime ON")
-//                5 // bedtime ON
-//            }
+            SamsungModeDetector.MODE_THEATRE -> {
+                if (previousModeId == SamsungModeDetector.MODE_SLEEP) {
+                    Log.d(TAG, "Samsung Theatre Mode activated from Sleep -> theatre ON, bedtime OFF")
+                    PhoneSignal(6, prefs).also { it.samsungMode = modeId }
+                } else {
+                    Log.d(TAG, "Samsung Theatre Mode activated -> theatre ON")
+                    PhoneSignal(prefs, modeId)
+                }
+            }
             else -> {
                 Log.d(TAG, "No supported Samsung mode active -> bedtime OFF")
-                6 // bedtime OFF
+                PhoneSignal(6, prefs).also { it.samsungMode = modeId }
             }
         }
 
-        Thread {
-            sendDNDSync(PhoneSignal(interruptionFilter, prefs).also { it.samsungMode = modeId })
-        }.start()
+        Thread { sendDNDSync(signal) }.start()
     }
 
     private fun isWindDownNotification(sbn: StatusBarNotification): Boolean {

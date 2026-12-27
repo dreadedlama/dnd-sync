@@ -68,6 +68,6 @@ class SamsungModeDetector(context: Context, private val listener: ModeChangeList
 
         const val MODE_NORMAL: Int = PhoneSignal.SAMSUNG_MODE_NORMAL
         const val MODE_SLEEP: Int = PhoneSignal.SAMSUNG_MODE_SLEEP
-//        const val MODE_THEATRE: Int = PhoneSignal.SAMSUNG_MODE_THEATRE
+        const val MODE_THEATRE: Int = PhoneSignal.SAMSUNG_MODE_THEATRE
     }
 }
